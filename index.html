@@ -30,11 +30,9 @@
     </div>
 
     <div class="mobile-controls" id="mobileControls" hidden aria-label="Сенсорное управление">
-      <div class="dpad">
-        <button class="pad-btn pad-up" data-key="ArrowUp" aria-label="Вверх">▲</button>
-        <button class="pad-btn pad-left" data-key="ArrowLeft" aria-label="Влево">◀</button>
-        <button class="pad-btn pad-down" data-key="ArrowDown" aria-label="Вниз">▼</button>
-        <button class="pad-btn pad-right" data-key="ArrowRight" aria-label="Вправо">▶</button>
+      <div class="joystick" id="joystick" role="application" aria-label="Виртуальный аналоговый джойстик. Проведите пальцем в нужном направлении">
+        <div class="joystick-ring" aria-hidden="true"><span class="joystick-cross">✦</span></div>
+        <div class="joystick-knob" id="joystickKnob" aria-hidden="true"><span>✧</span></div>
       </div>
       <button class="touch-action" id="touchAction" aria-label="Открыть воспоминание"><span>♥</span><small>ОТКРЫТЬ</small></button>
     </div>

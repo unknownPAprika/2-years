@@ -8,6 +8,8 @@
   const mobileControls = $('mobileControls');
   const controlsHelp = $('controlsHelp');
   const interactHint = $('interactHint');
+  const joystick = $('joystick');
+  const joystickKnob = $('joystickKnob');
   const progressText = $('progressText');
   const progressFill = $('progressFill');
   const TILE = 14;
@@ -17,6 +19,8 @@
   const WORLD_H = CELL_H * Math.max(1, Math.ceil(memories.length / 4));
   const SPEED = 72;
   const keys = new Set();
+  const joystickVector = { x: 0, y: 0 };
+  let joystickPointerId = null;
   const visited = new Set();
   let viewW = 320, viewH = 180, dpr = 1;
   let state = 'intro';
@@ -462,7 +466,7 @@
     syncMusicButtons();
   });
 
-  // Desktop keyboard and mobile press-and-hold pad.
+  // Desktop keyboard and analog touch joystick.
   const keyAlias={'KeyW':'ArrowUp','KeyA':'ArrowLeft','KeyS':'ArrowDown','KeyD':'ArrowRight'};
   window.addEventListener('keydown',(e)=>{
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
@@ -477,13 +481,49 @@
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) keys.add(k);
   },{passive:false});
   window.addEventListener('keyup',(e)=>{const k=keyAlias[e.code]||e.code;keys.delete(k);});
-  window.addEventListener('blur',()=>keys.clear());
-  document.querySelectorAll('.pad-btn').forEach(btn=>{
-    const key=btn.dataset.key;
-    const down=(e)=>{e.preventDefault();keys.add(key);btn.classList.add('pressed');try{btn.setPointerCapture(e.pointerId);}catch(_){}};
-    const up=(e)=>{e.preventDefault();keys.delete(key);btn.classList.remove('pressed');};
-    btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
+  function setJoystickFromPointer(e){
+    if(joystickPointerId!==e.pointerId) return;
+    const rect=joystick.getBoundingClientRect();
+    const centerX=rect.left+rect.width/2;
+    const centerY=rect.top+rect.height/2;
+    let x=e.clientX-centerX;
+    let y=e.clientY-centerY;
+    const maxRadius=rect.width*.285;
+    const distance=Math.hypot(x,y);
+    const deadZone=rect.width*.065;
+    if(distance<=deadZone){x=0;y=0;}
+    else{
+      const limited=Math.min(distance,maxRadius);
+      const strength=Math.min(1,(limited-deadZone)/(maxRadius-deadZone));
+      x=(x/distance)*strength;
+      y=(y/distance)*strength;
+    }
+    joystickVector.x=x;
+    joystickVector.y=y;
+    const travel=maxRadius;
+    joystickKnob.style.transform=`translate(calc(-50% + ${x*travel}px), calc(-50% + ${y*travel}px))`;
+  }
+  function releaseJoystick(e){
+    if(e && joystickPointerId!==null && e.pointerId!==undefined && e.pointerId!==joystickPointerId) return;
+    joystickPointerId=null;
+    joystickVector.x=0;joystickVector.y=0;
+    joystick.classList.remove('active');
+    joystickKnob.style.transform='translate(-50%,-50%)';
+  }
+  joystick.addEventListener('pointerdown',(e)=>{
+    if(state!=='game') return;
+    e.preventDefault();
+    if(joystickPointerId!==null) return;
+    joystickPointerId=e.pointerId;
+    joystick.classList.add('active');
+    try{joystick.setPointerCapture(e.pointerId);}catch(_){}
+    setJoystickFromPointer(e);
   });
+  joystick.addEventListener('pointermove',(e)=>{if(joystickPointerId===e.pointerId){e.preventDefault();setJoystickFromPointer(e);}});
+  joystick.addEventListener('pointerup',(e)=>{e.preventDefault();releaseJoystick(e);});
+  joystick.addEventListener('pointercancel',releaseJoystick);
+  joystick.addEventListener('lostpointercapture',releaseJoystick);
+  window.addEventListener('blur',()=>{keys.clear();releaseJoystick();});
 
   function hash(x,y,n=0){let v=Math.imul(x+31*n,374761393)+Math.imul(y+17*n,668265263);v=(v^(v>>>13))*1274126177;return (v^(v>>>16))>>>0;}
   function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));}
@@ -930,7 +970,9 @@
     let dx=0,dy=0;
     if(keys.has('ArrowLeft'))dx--;if(keys.has('ArrowRight'))dx++;
     if(keys.has('ArrowUp'))dy--;if(keys.has('ArrowDown'))dy++;
-    const mag=Math.hypot(dx,dy)||1;dx/=mag;dy/=mag;
+    dx+=joystickVector.x;dy+=joystickVector.y;
+    const mag=Math.hypot(dx,dy);
+    if(mag>1){dx/=mag;dy/=mag;}
     player.moving=!!(dx||dy);
     if(player.moving){
       const nx=player.x+dx*SPEED*dt,ny=player.y+dy*SPEED*dt;
