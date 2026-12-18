@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171a2c">
+  <meta name="description" content="Маленькая пиксельная игра о двух людях, их местах и воспоминаниях.">
+  <title>Наш маленький мир ♥</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game" class="game-shell">
+    <canvas id="world" aria-label="Пиксельный мир с воспоминаниями"></canvas>
+
+    <header class="topbar" id="topbar" hidden>
+      <div class="brand-mark"><span class="brand-heart">♥</span><span>НАШ МАЛЕНЬКИЙ МИР</span></div>
+      <div class="topbar-actions">
+        <div class="progress-wrap">
+          <span id="progressText">0 / 24</span>
+          <div class="progress-track"><i id="progressFill"></i></div>
+        </div>
+        <button class="music-toggle" id="musicToggle" type="button" aria-pressed="true" title="Включить или выключить музыку">♫ <span>МУЗЫКА</span></button>
+      </div>
+    </header>
+
+    <div class="chapter-tag" id="chapterTag" hidden>ГЛАВА 01 · НАШИ МЕСТА</div>
+
+    <div class="controls-help" id="controlsHelp" hidden>
+      <span class="keycap">WASD</span><span class="keycap">↑ ↓ ← →</span><span>двигаться</span><span class="help-dot">·</span><span class="keycap">E</span><span>воспоминание</span>
+    </div>
+
+    <div class="mobile-controls" id="mobileControls" hidden aria-label="Сенсорное управление">
+      <div class="dpad">
+        <button class="pad-btn pad-up" data-key="ArrowUp" aria-label="Вверх">▲</button>
+        <button class="pad-btn pad-left" data-key="ArrowLeft" aria-label="Влево">◀</button>
+        <button class="pad-btn pad-down" data-key="ArrowDown" aria-label="Вниз">▼</button>
+        <button class="pad-btn pad-right" data-key="ArrowRight" aria-label="Вправо">▶</button>
+      </div>
+      <button class="touch-action" id="touchAction" aria-label="Открыть воспоминание"><span>♥</span><small>ОТКРЫТЬ</small></button>
+    </div>
+
+    <button class="interact-hint" id="interactHint" hidden>
+      <span class="hint-key">E</span><span>Открыть воспоминание</span><span class="hint-heart">♥</span>
+    </button>
+
+    <section class="screen intro-screen" id="introScreen" aria-labelledby="introTitle">
+      <div class="intro-stars" aria-hidden="true"></div>
+      <div class="intro-card">
+        <div class="tiny-label">МАЛЕНЬКАЯ ИГРА · БОЛЬШАЯ ИСТОРИЯ</div>
+        <div class="pixel-heart" aria-hidden="true">♥</div>
+        <p class="intro-kicker">для нас двоих</p>
+        <h1 id="introTitle">Наш маленький<br><em>мир</em></h1>
+        <p class="intro-copy">Лиза ведёт эту историю. Я иду рядом.<br>А впереди — наши воспоминания.</p>
+        <button class="primary-btn" id="beginBtn">НАЧАТЬ НАШУ ИСТОРИЮ <span>→</span></button>
+        <div class="intro-foot">тихая мелодия уже ждёт вас · лучше играть со звуком</div>
+        <button class="intro-music-toggle" id="introMusicToggle" type="button" aria-pressed="true">♫ МУЗЫКА ВКЛЮЧЕНА</button>
+      </div>
+      <div class="intro-spark spark-a">✦</div><div class="intro-spark spark-b">✧</div><div class="intro-spark spark-c">·</div>
+    </section>
+
+    <section class="screen chat-screen" id="chatScreen" hidden aria-label="Наша первая переписка">
+      <div class="chat-window">
+        <div class="chat-top"><span class="chat-avatar">♥</span><div><strong>наша переписка</strong><small>самое начало</small></div><span class="chat-dots">•••</span></div>
+        <div class="chat-date">ОДНАЖДЫ</div>
+        <div class="chat-message incoming" id="messageOne" hidden><span class="chat-sender">она</span><div class="bubble">Хочешь попробовать отношения?</div><time>♥</time></div>
+        <div class="chat-message outgoing" id="messageTwo" hidden><span class="chat-sender">ты</span><div class="bubble">Да.</div><time>♥</time></div>
+        <div class="chat-reveal" id="chatReveal" hidden>
+          <span class="reveal-line"></span>
+          <p>И вот так началась<br><strong>наша история.</strong></p>
+          <button class="primary-btn" id="continueBtn">А ПОТОМ… <span>→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen memory-screen" id="memoryScreen" hidden aria-label="Просмотр воспоминания">
+      <div class="memory-light" id="memoryLight" aria-hidden="true"><div class="memory-light-core">✦</div><div class="memory-light-ring"></div><div class="memory-light-particles" id="memoryLightParticles"></div></div>
+      <article class="memory-panel">
+        <div class="memory-head">
+          <div class="memory-heading"><span class="memory-eyebrow" id="memoryEyebrow">ВОСПОМИНАНИЕ 01</span><h2 id="memoryTitle">Здесь всё началось</h2></div>
+          <button class="close-btn" id="closeMemory" aria-label="Закрыть воспоминание">×</button>
+        </div>
+        <div class="gallery-stage">
+          <button class="gallery-arrow prev" id="photoPrev" aria-label="Предыдущее фото">‹</button>
+          <img id="mainPhoto" class="main-photo" alt="">
+          <button class="gallery-arrow next" id="photoNext" aria-label="Следующее фото">›</button>
+          <span class="photo-counter" id="photoCounter">1 / 1</span>
+        </div>
+        <div class="thumb-row" id="thumbRow" aria-label="Все фотографии этого воспоминания"></div>
+        <div class="memory-caption">
+          <span class="memory-caption-label">НЕСКОЛЬКО СЛОВ ДЛЯ ТЕБЯ</span>
+          <p class="memory-note" id="memoryNote"></p>
+        </div>
+        <div class="memory-footer"><span>♥</span><span id="memoryFooterText">сохрани это чувство</span><button class="done-btn" id="doneMemory">МЫ ПОМНИМ <span>♥</span></button></div>
+      </article>
+    </section>
+
+    <section class="screen lightbox-screen" id="lightboxScreen" hidden aria-label="Фотография крупно">
+      <button class="lightbox-close" id="closeLightbox" aria-label="Закрыть фотографию">×</button>
+      <img id="lightboxPhoto" alt="Фотография крупно">
+    </section>
+
+    <section class="screen finale-screen" id="finaleScreen" hidden aria-label="Лиза и Стёпа обнимаются">
+      <div class="finale-copy">
+        <span class="finale-eyebrow">ИСТОРИЯ ПРОДОЛЖАЕТСЯ</span>
+        <h2>И дальше —<br><em>вместе.</em></h2>
+        <p>Спасибо, что идёшь рядом со мной.</p>
+      </div>
+      <div class="finale-footer">
+        <span class="finale-small-heart" aria-hidden="true">♥</span>
+        <button class="primary-btn" id="finaleContinueBtn" type="button" disabled>К НАШЕМУ ПОСЛАНИЮ <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="screen ending-screen" id="endingScreen" hidden>
+      <div class="ending-card">
+        <div class="pixel-heart ending-heart">♥</div>
+        <div class="tiny-label">КОНЕЦ ЭТОЙ ГЛАВЫ</div>
+        <h2>Но не<br><em>нашей истории.</em></h2>
+        <p class="ending-message">Это наши два года, любимая. Два самых прекрасных года, в которых мы проходили через трудности, учились понимать друг друга и искать компромиссы, слушать и слышать. Спасибо тебе за то, что продолжаешь терпеть меня, дарить свою любовь и находить для меня время. Я хочу, чтобы мы и дальше шли вместе и никогда не отрывались друг от друга. Ты — моё всё. ♥</p>
+        <button class="primary-btn" id="replayBtn">ПРОЙТИ ЕЩЁ РАЗ <span>↻</span></button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="memories.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
